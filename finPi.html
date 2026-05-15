@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="my" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" id="theme-meta" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>Shwe Calculator Pro</title>
+    
+    <link rel="manifest" href="./manifest.json">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { DEFAULT: '#fcc103', dark: '#b58a00', light: '#fded96', glow: 'rgba(252, 193, 3, 0.3)' },
+                        diamond: { DEFAULT: '#b9f2ff', dark: '#3dbcd4', light: '#e6faff', glow: 'rgba(185, 242, 255, 0.3)' },
+                        cardDark: '#1e293b',
+                        bgDark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Pyidaungsu', -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        input, select { font-size: 16px !important; }
+        .glimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            background-size: 200% 100%;
+            animation: glimmer 2s infinite;
+        }
+        @keyframes glimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-full transition-colors duration-300 dark" data-theme="dark">
+
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-bgDark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/60 px-4 py-3 flex items-center justify-between shadow-sm dark:shadow-none">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-gradient-to-tr from-gold to-amber-500 rounded-xl shadow-md">
+                <i data-lucide="gem" class="w-5 h-5 text-slate-950"></i>
+            </div>
+            <div>
+                <h1 id="nav-title" class="font-bold text-sm tracking-wider text-gold-dark dark:text-gold uppercase">SHWE CALCULATOR PRO</h1>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 font-bold">PREMIUM GOLD & JEWELRY SUITE</p>
+            </div>
+        </div>
+        <button onclick="toggleTheme()" class="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition rounded-xl border border-slate-300 dark:border-slate-700 shadow-sm" id="theme-btn">
+            <i data-lucide="moon" class="w-5 h-5 text-gold-dark dark:text-gold" id="theme-icon"></i>
+        </button>
+    </header>
+
+    <div class="max-w-md mx-auto px-4 mt-4">
+        <div class="bg-gradient-to-r from-slate-800 to-slate-900 dark:from-slate-800/40 dark:to-slate-900/40 border border-slate-700/50 rounded-2xl p-3 flex items-center justify-between shadow-lg overflow-hidden relative">
+            <div class="glimmer absolute inset-0 pointer-events-none"></div>
+            <div class="flex items-center gap-3 relative z-10">
+                <div class="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-gold"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Global Gold (XAU/USD)</p>
+                    <div id="live-gold-price" class="text-lg font-black text-white flex items-center gap-2">
+                        <span>Loading...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right relative z-10">
+                <span id="price-change" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500">--%</span>
+                <p class="text-[9px] text-slate-500 font-bold mt-1" id="last-update">Updating...</p>
+            </div>
+        </div>
+    </div>
+
+    <main class="max-w-md mx-auto px-4 py-4 space-y-6">
+        <div id="price-calc-view" class="space-y-5">
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 shadow-sm dark:shadow-xl">
+                <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">ယနေ့ပေါက်ဈေး (ကျပ်)</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 font-black text-slate-400 dark:text-slate-500">Ks</span>
+                    <input type="number" id="GoldPrice" inputmode="numeric" placeholder="0" class="w-full pl-11 pr-4 py-3.5 bg-slate-50 dark:bg-slate-900/60 border-2 border-slate-200 dark:border-slate-700/80 rounded-xl text-xl font-black text-slate-900 dark:text-white focus:border-gold focus:bg-white dark:focus:bg-slate-900 outline-none transition-all shadow-inner">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h2 class="text-xs font-black text-gold-dark dark:text-gold uppercase tracking-widest flex items-center gap-2"><i data-lucide="scale" class="w-4 h-4"></i> ရွှေအလေးချိန်</h2>
+                <div class="grid grid-cols-3 gap-3 bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 shadow-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ကျပ်</label>
+                        <input type="number" id="PKat" inputmode="numeric" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-gold outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ပဲ</label>
+                        <input type="number" id="PPe" inputmode="numeric" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-gold outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ရွေး</label>
+                        <input type="number" id="PYway" inputmode="decimal" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-gold outline-none transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <h2 class="text-xs font-black text-rose-600 dark:text-red-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="trending-down" class="w-4 h-4"></i> အလျော့တွက်</h2>
+                <div class="grid grid-cols-3 gap-3 bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 shadow-sm">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ကျပ်</label>
+                        <input type="number" id="RKat" inputmode="numeric" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-rose-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ပဲ</label>
+                        <input type="number" id="RPae" inputmode="numeric" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-rose-500 outline-none transition-all">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1.5 text-center">ရွေး</label>
+                        <input type="number" id="RYway" inputmode="decimal" placeholder="0" class="w-full py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-lg font-black text-slate-900 dark:text-white focus:border-rose-500 outline-none transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">လက်ခ (ကျပ်)</label>
+                    <input type="number" id="Smith" inputmode="numeric" placeholder="0" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:border-gold outline-none transition-all">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">ကျောက်ဖိုး (ကျပ်)</label>
+                    <input type="number" id="StonePrice" inputmode="numeric" placeholder="0" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:border-gold outline-none transition-all">
+                </div>
+            </div>
+
+            <div class="pt-2 space-y-3">
+                <button onclick="calculatePrice()" class="w-full py-4 bg-gradient-to-r from-gold to-amber-500 dark:from-gold dark:to-yellow-500 hover:opacity-90 active:scale-[0.99] shadow-md text-slate-950 font-black text-lg rounded-2xl transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="calculator" class="w-5 h-5"></i> တွက်ချက်မည်
+                </button>
+                <button onclick="resetCalculator()" class="w-full py-3 bg-transparent border-2 border-red-500/50 dark:border-red-500/40 hover:bg-red-500/5 text-red-600 dark:text-red-400 font-black rounded-xl active:scale-[0.99] transition-all text-sm">
+                    အကုန်ဖျက်မည် (RESET)
+                </button>
+            </div>
+        </div>
+
+        <div id="purity-calc-view" class="hidden space-y-5">
+            <div class="flex p-1 bg-slate-200 dark:bg-slate-950 rounded-xl border border-slate-300 dark:border-slate-800">
+                <button id="tab-purity" onclick="switchPurityTab('purity')" class="flex-1 py-2.5 font-black text-sm rounded-lg transition-all bg-gold text-slate-950 shadow-sm">အရည်အသွေးတွက်</button>
+                <button id="tab-yield" onclick="switchPurityTab('yield')" class="flex-1 py-2.5 font-black text-sm rounded-lg text-slate-600 dark:text-slate-400 transition-all">အသားတင်ထွက်နှုန်း</button>
+            </div>
+
+            <div class="bg-amber-50 dark:bg-slate-800/20 border border-dashed border-gold/60 dark:border-gold/30 rounded-2xl p-4 text-xs space-y-2 shadow-sm">
+                <div class="flex items-center gap-2 text-gold-dark dark:text-gold font-black"><i data-lucide="info" class="w-4 h-4"></i> Density အညွှန်းကိန်းများ</div>
+                <p class="text-slate-700 dark:text-slate-300 leading-relaxed font-medium">၁၆ပဲရည် ရွှေတစ်ကျပ်သားတွင် <b class="text-gold-dark dark:text-gold font-bold">19.25</b> Density ရှိပြီး ၁၅ပဲရည်သည် <b class="text-gold-dark dark:text-gold font-bold">17.8</b> Density ဖြစ်ပါသည်။</p>
+                <div class="grid grid-cols-2 gap-2 pt-2 font-bold text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800">
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-gold-dark dark:bg-gold"></span> ၁၄ ပဲရည် ≈ 16.84</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-gold-dark dark:bg-gold"></span> ၁၃ ပဲရည် ≈ 15.64</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-gold-dark dark:bg-gold"></span> ၁၂ ပဲရည် ≈ 14.43</span>
+                    <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-gold-dark dark:bg-gold"></span> ၁၁ ပဲရည် ≈ 13.23</span>
+                </div>
+            </div>
+
+            <div id="purity-sub-view" class="space-y-4">
+                <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase">အထည်ပျက် အလေးချိန်</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="p1-k" inputmode="numeric" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="p1-p" inputmode="numeric" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="p1-y" inputmode="decimal" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase">ချွတ်ပြီးရရှိသော အခေါက်ရွှေ</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="p2-k" inputmode="numeric" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="p2-p" inputmode="numeric" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="p2-y" inputmode="decimal" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                    </div>
+                </div>
+                <button onclick="calcPurity()" class="w-full py-4 bg-gradient-to-r from-gold to-amber-500 font-black rounded-xl text-slate-950 active:scale-95 transition-all shadow-md">တွက်မည်</button>
+            </div>
+
+            <div id="yield-sub-view" class="hidden space-y-4">
+                <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-2 shadow-sm">
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase">အထည်ပျက် အလေးချိန်</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="number" id="y1-k" inputmode="numeric" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="y1-p" inputmode="numeric" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                        <input type="number" id="y1-y" inputmode="decimal" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-black text-slate-900 dark:text-white focus:border-gold outline-none">
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 space-y-3 shadow-sm">
+                    <div>
+                        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase mb-2">Density (စက်ပွိုင့်)</label>
+                        <input type="number" id="y-den" placeholder="ဥပမာ- 17.51" step="0.01" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    </div>
+                    <div class="flex items-center gap-3 my-2"><div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div><span class="text-xs text-slate-400 font-black">OR</span><div class="flex-1 h-px bg-slate-200 dark:bg-slate-700"></div></div>
+                    <div>
+                        <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase mb-2">ပဲရည် သိလျှင်ရိုက်ထည့်ပါ</label>
+                        <input type="number" id="y-pe" placeholder="ဥပမာ- 14.5" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    </div>
+                </div>
+                <button onclick="calcYield()" class="w-full py-4 bg-gradient-to-r from-gold to-amber-500 font-black rounded-xl text-slate-950 active:scale-95 transition-all shadow-md">ထွက်နှုန်းတွက်မည်</button>
+            </div>
+
+            <div id="purity-result" class="hidden bg-slate-50 dark:bg-slate-950 border-2 border-gold/60 dark:border-gold/40 rounded-2xl p-6 text-center shadow-md dark:shadow-2xl relative overflow-hidden">
+                <label id="p-res-label" class="block text-xs font-black text-gold-dark dark:text-gold uppercase tracking-widest mb-2">ရလဒ်</label>
+                <div id="p-res-val" class="text-3xl font-black text-slate-900 dark:text-gold tracking-tight">0.00</div>
+                <div id="p-res-detail" class="mt-2 text-sm text-slate-600 dark:text-slate-400 font-bold">-</div>
+            </div>
+        </div>
+
+        <div id="diamond-calc-view" class="hidden space-y-5">
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">ဈေးနှုန်းသတ်မှတ်ချက်</label>
+                    <select id="DiamondPriceType" onchange="updateEquivPrice()" class="w-full px-3 py-3 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-800 dark:text-slate-200 outline-none focus:border-diamond-dark">
+                        <option value="carat">၁ ကာရက် ဈေးနှုန်း (Per Carat)</option>
+                        <option value="ratti">၁ ရတီ ဈေးနှုန်း (Per Ratti)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">ဈေးနှုန်း (ကျပ်)</label>
+                    <input type="number" id="DiamondPrice" oninput="updateEquivPrice()" inputmode="numeric" placeholder="ဈေးနှုန်းထည့်ပါ..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                    <div id="equivPriceDisplay" class="text-xs text-cyan-600 dark:text-diamond font-black italic mt-2"></div>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase mb-1.5">ကာရက် (Carat)</label>
+                    <input type="number" id="DCt" oninput="syncDiamondUnits('ct')" step="0.0001" placeholder="0.00" class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                </div>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700/50">
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase mb-3">ရတီ / ဗြီ / ပိုင်း (Auto-Correcting)</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <span class="block text-[10px] text-center text-slate-500 font-bold mb-1">ရတီ (R)</span>
+                            <input type="number" id="DR" oninput="syncDiamondUnits('unit')" class="w-full py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-center text-slate-500 font-bold mb-1">ဗြီ (B)</span>
+                            <input type="number" id="DB" oninput="syncDiamondUnits('unit')" class="w-full py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                        </div>
+                        <div>
+                            <span class="block text-[10px] text-center text-slate-500 font-bold mb-1">ပိုင်း (P)</span>
+                            <input type="number" id="DP" oninput="syncDiamondUnits('unit')" class="w-full py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-2 space-y-3">
+                <button onclick="calculateDiamondPrice()" class="w-full py-4 bg-gradient-to-r from-cyan-500 to-blue-500 dark:from-diamond dark:to-cyan-400 text-white dark:text-slate-950 font-black text-lg rounded-2xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="gem" class="w-5 h-5"></i> စိန်ဈေးတွက်မည်
+                </button>
+                <button onclick="resetDiamond()" class="w-full py-3 bg-transparent border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-xl active:scale-95 transition-all text-sm">
+                    RESET
+                </button>
+            </div>
+        </div>
+
+        <div id="unit-converter-view" class="hidden space-y-5">
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-5 space-y-4 shadow-sm">
+                <div>
+                    <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase mb-2">ဂရမ် (Grams)</label>
+                    <input type="number" id="gramsInput" inputmode="decimal" placeholder="ဂရမ် ရိုက်ထည့်ပါ..." class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-lg font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="number" id="uKyat" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    <input type="number" id="uPe" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    <input type="number" id="uYway" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                </div>
+                <select id="standard" onchange="convertUnits('grams')" class="w-full px-3 py-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-700 dark:text-slate-300 outline-none">
+                    <option value="16.329325">ရွှေ: Official (16.3293g)</option>
+                    <option value="16.606">ရွှေ: Traditional (16.606g)</option>
+                </select>
+            </div>
+
+            <div class="bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 space-y-3 shadow-sm">
+                <label class="block text-xs font-black text-cyan-700 dark:text-diamond uppercase">စိန် / ရတနာ (Carat to Gram)</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <input type="number" id="convCt" oninput="convertDiamondUnits('ct')" placeholder="Carat (Ct)" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                    </div>
+                    <div>
+                        <input type="number" id="convGm" oninput="convertDiamondUnits('gm')" placeholder="Gram (g)" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-slate-900 dark:text-white focus:border-diamond-dark outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 text-center shadow-md">
+                <label class="block text-[11px] font-black text-gold-dark dark:text-gold uppercase tracking-wider mb-2">ရွှေအလေးချိန် ရလဒ်</label>
+                <div id="uDisplay" class="text-2xl font-black text-slate-900 dark:text-gold">၀ ကျပ် ၀ ပဲ ၀ ရွေး</div>
+                <div id="uSubDisplay" class="text-xs text-slate-600 dark:text-slate-400 font-bold mt-1">(0.0000 ကျပ်) | 0.000 g</div>
+            </div>
+            <button onclick="resetConverter()" class="w-full py-3 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl active:scale-95 transition-all text-sm">RESET</button>
+        </div>
+
+        <div id="net-weight-view" class="hidden space-y-5">
+            <div class="space-y-2">
+                <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i> စုစုပေါင်းအလေးချိန် (Total)</label>
+                <div class="grid grid-cols-3 gap-2 bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 shadow-sm">
+                    <input type="number" id="TKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    <input type="number" id="TPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                    <input type="number" id="TYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-gold outline-none">
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5"><i data-lucide="minus-circle" class="w-4 h-4 text-rose-600 dark:text-rose-400"></i> နှုတ်မည့်အလေးချိန် (Stone)</label>
+                <div class="grid grid-cols-3 gap-2 bg-white dark:bg-cardDark/40 border border-slate-200 dark:border-slate-700/60 rounded-2xl p-4 shadow-sm">
+                    <input type="number" id="SKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-rose-500 outline-none">
+                    <input type="number" id="SPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-rose-500 outline-none">
+                    <input type="number" id="SYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="py-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold text-slate-900 dark:text-white focus:border-rose-500 outline-none">
+                </div>
+            </div>
+
+            <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-gold/20 rounded-2xl p-6 text-center shadow-md">
+                <label class="block text-xs font-black text-gold-dark dark:text-gold uppercase tracking-wider mb-2">အသားတင်ရွှေအလေးချိန်</label>
+                <div id="netDisplay" class="text-2xl font-black text-slate-900 dark:text-gold">၀ ကျပ် ၀ ပဲ ၀ ရွေး</div>
+                <div id="netSubDisplay" class="text-xs text-slate-600 dark:text-slate-400 font-bold mt-1.5">(0.0000 ကျပ်)</div>
+            </div>
+            <button onclick="resetNetWeight()" class="w-full py-3 bg-transparent border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl active:scale-95 transition-all text-sm">RESET</button>
+        </div>
+
+        <div id="price-result-view" class="hidden space-y-5">
+            <div id="capture-area" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-md dark:shadow-2xl space-y-4">
+                <h2 id="res-title" class="text-center text-lg font-black text-slate-900 dark:text-gold tracking-wide">တွက်ချက်မှုမှတ်တမ်း</h2>
+                <div id="res-list" class="divide-y divide-slate-200 dark:divide-slate-700/60 font-bold text-slate-800 dark:text-slate-200">
+                    </div>
+            </div>
+            <div class="space-y-3">
+                <button onclick="saveAsPhoto()" class="w-full py-3.5 bg-emerald-600 dark:bg-emerald-500 hover:opacity-90 active:scale-95 text-white dark:text-slate-950 font-black rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm">
+                    <i data-lucide="download" class="w-5 h-5"></i> ပုံအဖြစ်သိမ်းမည်
+                </button>
+                <button id="res-back-btn" onclick="showView('price-calc')" class="w-full py-3 bg-slate-200 dark:bg-slate-700 hover:opacity-95 text-slate-800 dark:text-slate-100 font-bold rounded-xl active:scale-95 transition-all">
+                    နောက်သို့
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="max-w-md mx-auto px-4 pb-12">
+        <button onclick="resetAllData()" class="w-full py-3 bg-rose-50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-black rounded-xl transition-all uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ဒေတာအားလုံးဖျက်မည်
+        </button>
+    </div>
+
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-bgDark/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 pb-[env(safe-area-inset-bottom)] pt-2.5 z-50 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] dark:shadow-[0_-10px_25px_rgba(0,0,0,0.3)]">
+        <div class="max-w-md mx-auto flex justify-between items-center text-slate-500 dark:text-slate-400">
+            <button onclick="showView('price-calc')" id="nav-price-calc" class="flex flex-col items-center flex-1 py-1 gap-1 transition-all text-amber-500 dark:text-gold scale-105 font-black">
+                <i data-lucide="coins" class="w-5 h-5"></i>
+                <span class="text-[9px] tracking-tight">ရွှေဈေး</span>
+            </button>
+            <button onclick="showView('purity-calc')" id="nav-purity-calc" class="flex flex-col items-center flex-1 py-1 gap-1 transition-all hover:text-slate-800 dark:hover:text-slate-200 font-bold">
+                <i data-lucide="flask-conical" class="w-5 h-5"></i>
+                <span class="text-[9px] tracking-tight">အခေါက်ချွတ်</span>
+            </button>
+            <button onclick="showView('diamond-calc')" id="nav-diamond-calc" class="flex flex-col items-center flex-1 py-1 gap-1 transition-all hover:text-slate-800 dark:hover:text-slate-200 font-bold">
+                <i data-lucide="gem" class="w-5 h-5"></i>
+                <span class="text-[9px] tracking-tight">စိန်/ရတနာ</span>
+            </button>
+            <button onclick="showView('unit-converter')" id="nav-unit-converter" class="flex flex-col items-center flex-1 py-1 gap-1 transition-all hover:text-slate-800 dark:hover:text-slate-200 font-bold">
+                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                <span class="text-[9px] tracking-tight">ယူနစ်ပြောင်း</span>
+            </button>
+            <button onclick="showView('net-weight')" id="nav-net-weight" class="flex flex-col items-center flex-1 py-1 gap-1 transition-all hover:text-slate-800 dark:hover:text-slate-200 font-bold">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                <span class="text-[9px] tracking-tight">အသားတင်</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // --- GOLD PRICE FETCH LOGIC ---
+        async function fetchGoldPrice() {
+            try {
+                // Using Binance Public API for PAXG (Gold-backed Crypto which follows Spot Gold price)
+                // This is extremely stable and has almost no rate limits for client-side fetching.
+                const response = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT');
+                const data = await response.json();
+                
+                const price = parseFloat(data.lastPrice).toFixed(2);
+                const change = parseFloat(data.priceChangePercent).toFixed(2);
+                const isPositive = change >= 0;
+
+                document.getElementById('live-gold-price').innerHTML = `
+                    <span class="text-gold tracking-tighter">$${price}</span>
+                    <i data-lucide="${isPositive ? 'arrow-up-right' : 'arrow-down-right'}" class="w-4 h-4 ${isPositive ? 'text-emerald-500' : 'text-rose-500'}"></i>
+                `;
+                
+                const changeEl = document.getElementById('price-change');
+                changeEl.innerText = `${isPositive ? '+' : ''}${change}%`;
+                changeEl.className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${isPositive ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'}`;
+                
+                document.getElementById('last-update').innerText = `Last update: ${new Date().toLocaleTimeString()}`;
+                lucide.createIcons();
+            } catch (error) {
+                console.error("Price fetch failed:", error);
+                document.getElementById('live-gold-price').innerText = "Offline";
+            }
+        }
+
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW failed', err));
+            });
+        }
+
+        lucide.createIcons();
+
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('theme-icon');
+            const meta = document.getElementById('theme-meta');
+            
+            if (body.classList.contains('dark')) {
+                body.classList.remove('dark', 'bg-slate-900', 'text-slate-100');
+                body.classList.add('light', 'bg-slate-100', 'text-slate-900');
+                body.setAttribute('data-theme', 'light');
+                icon.setAttribute('data-lucide', 'sun');
+                meta.setAttribute('content', '#f1f5f9');
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light', 'bg-slate-100', 'text-slate-900');
+                body.classList.add('dark', 'bg-slate-900', 'text-slate-100');
+                body.setAttribute('data-theme', 'dark');
+                icon.setAttribute('data-lucide', 'moon');
+                meta.setAttribute('content', '#0f172a');
+                localStorage.setItem('theme', 'dark');
+            }
+            lucide.createIcons();
+        }
+
+        const inputs = document.querySelectorAll('input, select');
+        inputs.forEach(input => {
+            input.addEventListener('input', () => { if(input.id) localStorage.setItem(input.id, input.value); });
+        });
+
+        window.onload = () => {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            if(savedTheme === 'light') {
+                document.body.classList.remove('dark', 'bg-slate-900', 'text-slate-100');
+                document.body.classList.add('light', 'bg-slate-100', 'text-slate-900');
+                document.body.setAttribute('data-theme', 'light');
+                document.getElementById('theme-icon').setAttribute('data-lucide', 'sun');
+            }
+            inputs.forEach(input => {
+                const savedValue = localStorage.getItem(input.id);
+                if (savedValue && input.id) input.value = savedValue;
+            });
+            calculateNetWeight();
+            updateEquivPrice();
+            fetchGoldPrice(); // Fetch Gold Price on Load
+            setInterval(fetchGoldPrice, 300000); // Update every 5 minutes
+            lucide.createIcons();
+        };
+
+        // --- ORIGINAL FUNCTIONS (KEPT EXACTLY AS PROVIDED) ---
+        function showView(view) {
+            ['price-calc-view', 'diamond-calc-view', 'unit-converter-view', 'net-weight-view', 'price-result-view', 'purity-calc-view'].forEach(v => {
+                const el = document.getElementById(v);
+                if(el) el.classList.add('hidden');
+            });
+            const targetView = document.getElementById(view + '-view');
+            if(targetView) targetView.classList.remove('hidden');
+            const navIds = ['price-calc', 'purity-calc', 'diamond-calc', 'unit-converter', 'net-weight'];
+            navIds.forEach(id => {
+                const navBtn = document.getElementById('nav-' + id);
+                if(navBtn) navBtn.className = "flex flex-col items-center flex-1 py-1 gap-1 transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-bold";
+            });
+            const currentNav = document.getElementById('nav-' + view);
+            const title = document.getElementById('nav-title');
+            const isDark = document.body.classList.contains('dark');
+            if(view === 'diamond-calc') {
+                title.innerText = "DIAMOND CALCULATOR";
+                title.className = isDark ? "font-bold text-sm tracking-wider text-diamond uppercase" : "font-bold text-sm tracking-wider text-cyan-700 uppercase";
+                if(currentNav) currentNav.className = isDark ? "flex flex-col items-center flex-1 py-1 gap-1 transition-all text-diamond scale-105 font-black" : "flex flex-col items-center flex-1 py-1 gap-1 transition-all text-cyan-600 scale-105 font-black";
+            } else {
+                title.innerText = "SHWE CALCULATOR PRO";
+                title.className = isDark ? "font-bold text-sm tracking-wider text-gold uppercase" : "font-bold text-sm tracking-wider text-amber-600 uppercase";
+                if(currentNav) currentNav.className = isDark ? "flex flex-col items-center flex-1 py-1 gap-1 transition-all text-gold scale-105 font-black" : "flex flex-col items-center flex-1 py-1 gap-1 transition-all text-amber-500 scale-105 font-black";
+            }
+            window.scrollTo(0,0);
+        }
+
+        function switchPurityTab(type) {
+            const tabPurity = document.getElementById('tab-purity');
+            const tabYield = document.getElementById('tab-yield');
+            if(type === 'purity') {
+                tabPurity.className = "flex-1 py-2.5 font-black text-sm rounded-lg bg-gold text-slate-950 shadow-sm";
+                tabYield.className = "flex-1 py-2.5 font-bold text-sm rounded-lg text-slate-600 dark:text-slate-400";
+                document.getElementById('purity-sub-view').classList.remove('hidden');
+                document.getElementById('yield-sub-view').classList.add('hidden');
+            } else {
+                tabYield.className = "flex-1 py-2.5 font-black text-sm rounded-lg bg-gold text-slate-950 shadow-sm";
+                tabPurity.className = "flex-1 py-2.5 font-bold text-sm rounded-lg text-slate-600 dark:text-slate-400";
+                document.getElementById('yield-sub-view').classList.remove('hidden');
+                document.getElementById('purity-sub-view').classList.add('hidden');
+            }
+            document.getElementById('purity-result').classList.add('hidden');
+        }
+
+        function toDecimal(k, p, y) { return (parseFloat(k)||0) + ((parseFloat(p)||0)/16) + ((parseFloat(y)||0)/128); }
+
+        function fromDecimal(decimal) {
+            let k = Math.floor(decimal + 0.0000001);
+            let remPe = (decimal - k) * 16;
+            let p = Math.floor(remPe + 0.0000001);
+            let y = parseFloat(((remPe - p) * 8).toFixed(2));
+            if(y >= 8) { p++; y = 0; }
+            if(p >= 16) { k++; p = 0; }
+            return `${k} ကျပ် ${p} ပဲ ${y} ရွေး`;
+        }
+
+        function calcPurity() {
+            let raw = toDecimal(document.getElementById('p1-k').value, document.getElementById('p1-p').value, document.getElementById('p1-y').value);
+            let pure = toDecimal(document.getElementById('p2-k').value, document.getElementById('p2-p').value, document.getElementById('p2-y').value);
+            if(raw <= 0 || pure <= 0) return alert("အလေးချိန်မှန်ကန်စွာထည့်ပါ။");
+            let peYee = (pure / raw) * 16;
+            let density = (pure / raw) * 19.32;
+            document.getElementById('purity-result').classList.remove('hidden');
+            document.getElementById('p-res-label').innerText = "တွက်ချက်ရရှိသော ရွှေအရည်အသွေး";
+            document.getElementById('p-res-val').innerText = `${peYee.toFixed(2)} ပဲရည်`;
+            document.getElementById('p-res-detail').innerText = `Density (စက်ပွိုင့်): ${density.toFixed(2)}`;
+        }
+
+        function calcYield() {
+            let raw = toDecimal(document.getElementById('y1-k').value, document.getElementById('y1-p').value, document.getElementById('y1-y').value);
+            let den = parseFloat(document.getElementById('y-den').value);
+            let pe = parseFloat(document.getElementById('y-pe').value);
+            let resultKyat = 0;
+            if(den > 0) resultKyat = (den / 19.32) * raw;
+            else if(pe > 0) resultKyat = (pe / 16) * raw;
+            else return alert("Density (သို့မဟုတ်) ပဲရည် တစ်ခုခုထည့်ပါ။");
+            document.getElementById('purity-result').classList.remove('hidden');
+            document.getElementById('p-res-label').innerText = "ပြန်ရမည့် အခေါက်ရွှေပမာဏ";
+            document.getElementById('p-res-val').innerText = fromDecimal(resultKyat);
+            document.getElementById('p-res-detail').innerText = `စုစုပေါင်းဒသမကိန်း: ${resultKyat.toFixed(6)} ကျပ်`;
+        }
+
+        function updateEquivPrice() {
+            const price = parseFloat(document.getElementById('DiamondPrice').value) || 0;
+            const type = document.getElementById('DiamondPriceType').value;
+            const display = document.getElementById('equivPriceDisplay');
+            if (price === 0) { display.innerText = ""; return; }
+            if (type === 'carat') display.innerText = `≈ ${Math.round(price / 1.1).toLocaleString()} ကျပ် (၁ ရတီလျှင်)`;
+            else display.innerText = `≈ ${Math.round(price * 1.1).toLocaleString()} ကျပ် (၁ ကာရက်လျှင်)`;
+        }
+
+        function syncDiamondUnits(mode) {
+            let dr = document.getElementById('DR'), db = document.getElementById('DB'), dp = document.getElementById('DP'), dct = document.getElementById('DCt');
+            if (mode === 'ct') {
+                const ct = parseFloat(dct.value) || 0;
+                const totalRatti = ct * 1.1;
+                const r = Math.floor(totalRatti + 0.00001);
+                const remB = (totalRatti - r) * 20;
+                const b = Math.floor(remB + 0.00001);
+                const p = parseFloat(((remB - b) * 8).toFixed(2));
+                dr.value = r || ""; db.value = b || ""; dp.value = p > 0 ? p : "";
+            } else {
+                let r = parseFloat(dr.value) || 0, b = parseFloat(db.value) || 0, p = parseFloat(dp.value) || 0;
+                if (p >= 8) { b += Math.floor(p / 8); p = parseFloat((p % 8).toFixed(2)); db.value = b; dp.value = p > 0 ? p : ""; }
+                if (b >= 20) { r += Math.floor(b / 20); b = b % 20; dr.value = r; db.value = b > 0 ? b : ""; }
+                const totalRatti = r + (b / 20) + (p / 160);
+                dct.value = (totalRatti / 1.1).toFixed(4);
+            }
+        }
+
+        function calculateDiamondPrice() {
+            const price = parseFloat(document.getElementById('DiamondPrice').value) || 0;
+            const type = document.getElementById('DiamondPriceType').value;
+            const ct = parseFloat(document.getElementById('DCt').value) || 0;
+            const r = parseFloat(document.getElementById('DR').value) || 0, b = parseFloat(document.getElementById('DB').value) || 0, p = parseFloat(document.getElementById('DP').value) || 0;
+            const totalRatti = r + (b / 20) + (p / 160);
+            let total = (type === 'carat') ? (ct * price) : (totalRatti * price);
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('res-title').innerText = "စိန်/ရတနာ တွက်ချက်မှု";
+            document.getElementById('res-title').className = isDark ? "text-center text-lg font-black text-diamond tracking-wide" : "text-center text-lg font-black text-cyan-700 tracking-wide";
+            document.getElementById('res-back-btn').onclick = () => showView('diamond-calc');
+            document.getElementById('res-list').innerHTML = `
+                <div class="flex justify-between py-3.5 border-b border-slate-200 dark:border-slate-700/40"><span>သတ်မှတ်ဈေး</span><span class="text-cyan-700 dark:text-diamond font-black">${price.toLocaleString()}</span></div>
+                <div class="flex justify-between py-3.5 border-b border-slate-200 dark:border-slate-700/40"><span>အလေးချိန် (Ct)</span><span>${ct} Carat</span></div>
+                <div class="flex justify-between py-3.5 border-b border-slate-200 dark:border-slate-700/40"><span>အလေးချိန် (R)</span><span>${r}R ${b}B ${p}P</span></div>
+                <div class="flex justify-between items-center py-4 text-xl font-black text-cyan-700 dark:text-diamond bg-cyan-50 dark:bg-diamond/5 p-3 rounded-xl mt-4"><span>စုစုပေါင်း</span><span>${Math.round(total).toLocaleString()} ကျပ်</span></div>
+            `;
+            showView('price-result');
+        }
+
+        document.getElementById('gramsInput').addEventListener('input', () => convertUnits('grams'));
+        ['uKyat', 'uPe', 'uYway'].forEach(id => document.getElementById(id).addEventListener('input', () => convertUnits('units')));
+
+        function calculatePrice() {
+            const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+            const price = getVal('GoldPrice');
+            const pk = getVal('PKat'), pp = getVal('PPe'), py = getVal('PYway');
+            const rk = getVal('RKat'), rp = getVal('RPae'), ry = getVal('RYway');
+            const goldKyat = toDecimal(pk, pp, py), redKyat = toDecimal(rk, rp, ry);
+            const smith = getVal('Smith'), stone = getVal('StonePrice');
+            const total = (goldKyat * price) + (redKyat * price) + smith + stone;
+            const isDark = document.body.classList.contains('dark');
+            document.getElementById('res-title').innerText = "ရွှေတွက်ချက်မှုမှတ်တမ်း";
+            document.getElementById('res-title').className = isDark ? "text-center text-lg font-black text-gold tracking-wide" : "text-center text-lg font-black text-amber-600 tracking-wide";
+            document.getElementById('res-back-btn').onclick = () => showView('price-calc');
+            document.getElementById('res-list').innerHTML = `
+                <div class="flex justify-between py-3 border-b border-slate-200 dark:border-slate-700/40"><span>ယနေ့ရွှေဈေး</span><span class="text-amber-600 dark:text-gold font-black">${price.toLocaleString()} ကျပ်</span></div>
+                <div class="flex flex-col py-3 border-b border-slate-200 dark:border-slate-700/40 gap-1"><div class="flex justify-between w-full"><span>ရွှေဖိုး</span><span class="text-amber-600 dark:text-gold font-black">${Math.round(goldKyat * price).toLocaleString()}</span></div><span class="text-xs text-slate-500 dark:text-slate-400 font-bold">(အလေးချိန်: ${pk}K ${pp}P ${py}Y)</span></div>
+                <div class="flex flex-col py-3 border-b border-slate-200 dark:border-slate-700/40 gap-1"><div class="flex justify-between w-full"><span>လျော့တွက်ဖိုး</span><span class="text-amber-600 dark:text-gold font-black">${Math.round(redKyat * price).toLocaleString()}</span></div><span class="text-xs text-slate-500 dark:text-slate-400 font-bold">(အလေးချိန်: ${rk}K ${rp}P ${ry}Y)</span></div>
+                <div class="flex justify-between py-3 border-b border-slate-200 dark:border-slate-700/40"><span>လက်ခ + ကျောက်</span><span>${(smith + stone).toLocaleString()}</span></div>
+                <div class="flex justify-between items-center py-4 text-xl font-black text-amber-600 dark:text-gold bg-amber-50 dark:bg-gold/5 p-3 rounded-xl mt-4"><span>စုစုပေါင်း</span><span>${Math.round(total).toLocaleString()} ကျပ်</span></div>
+            `;
+            showView('price-result');
+        }
+
+        function calculateNetWeight() {
+            const tk = parseFloat(document.getElementById('TKat').value) || 0, tp = parseFloat(document.getElementById('TPe').value) || 0, ty = parseFloat(document.getElementById('TYway').value) || 0;
+            const sk = parseFloat(document.getElementById('SKat').value) || 0, sp = parseFloat(document.getElementById('SPe').value) || 0, sy = parseFloat(document.getElementById('SYway').value) || 0;
+            const netDec = Math.max(0, toDecimal(tk, tp, ty) - toDecimal(sk, sp, sy));
+            document.getElementById('netDisplay').innerText = fromDecimal(netDec);
+            document.getElementById('netSubDisplay').innerText = `(${netDec.toFixed(4)} ကျပ်)`;
+        }
+
+        function convertUnits(source) {
+            const factor = parseFloat(document.getElementById('standard').value);
+            let kyatDec = 0;
+            if (source === 'grams') { kyatDec = (parseFloat(document.getElementById('gramsInput').value) || 0) / factor; }
+            else { kyatDec = toDecimal(document.getElementById('uKyat').value, document.getElementById('uPe').value, document.getElementById('uYway').value); }
+            if (source === 'units' || source === 'grams') {
+                let parts = fromDecimal(kyatDec).match(/\d+(\.\d+)?/g);
+                document.getElementById('uKyat').value = parts[0]; document.getElementById('uPe').value = parts[1]; document.getElementById('uYway').value = parts[2];
+            }
+            document.getElementById('uDisplay').innerText = fromDecimal(kyatDec);
+            document.getElementById('uSubDisplay').innerText = `(${kyatDec.toFixed(4)} ကျပ်) | ${(kyatDec * factor).toFixed(3)} g`;
+            if (source !== 'grams') { document.getElementById('gramsInput').value = (kyatDec * factor).toFixed(3); }
+        }
+
+        function convertDiamondUnits(mode) {
+            if(mode === 'ct') { const ct = parseFloat(document.getElementById('convCt').value) || 0; document.getElementById('convGm').value = (ct * 0.2).toFixed(4); }
+            else { const gm = parseFloat(document.getElementById('convGm').value) || 0; document.getElementById('convCt').value = (gm / 0.2).toFixed(4); }
+        }
+
+        function resetAllData() {
+            if (confirm("ဒေတာအားလုံးကို ဖျက်ပစ်ရန် သေချာပါသလား?")) {
+                document.querySelectorAll('input').forEach(i => i.value = ""); localStorage.clear();
+                alert("ဒေတာအားလုံးကို ဖျက်ပြီးပါပြီ။");
+                location.reload();
+            }
+        }
+
+        function resetCalculator() { document.querySelectorAll('#price-calc-view input').forEach(i => { i.value = ""; localStorage.removeItem(i.id); }); }
+        function resetDiamond() { document.querySelectorAll('#diamond-calc-view input').forEach(i => { i.value = ""; localStorage.removeItem(i.id); }); updateEquivPrice(); }
+        function resetConverter() { document.querySelectorAll('#unit-converter-view input').forEach(i => { i.value = ""; localStorage.removeItem(i.id); }); document.getElementById('uDisplay').innerText="၀ ကျပ် ၀ ပဲ ၀ ရွေး"; }
+        function resetNetWeight() { ['TKat','TPe','TYway','SKat','SPe','SYway'].forEach(id => { document.getElementById(id).value = ""; localStorage.removeItem(id); }); calculateNetWeight(); }
+        
+        function saveAsPhoto() {
+            const captureArea = document.getElementById("capture-area");
+            const currentThemeBg = window.getComputedStyle(document.body).backgroundColor;
+            html2canvas(captureArea, { backgroundColor: currentThemeBg, scale: 3, logging: false, useCORS: true }).then(canvas => {
+                const link = document.createElement('a'); link.download = `ShweCalc_${Date.now()}.png`; link.href = canvas.toDataURL('image/png'); link.click();
+            });
+        }
+    </script>
+</body>
+</html>
