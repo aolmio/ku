@@ -111,7 +111,7 @@ tailwind.config = {
     background: linear-gradient(135deg, #1a1a24 0%, #222230 100%);
     border: 1px solid rgba(245,197,24,0.3);
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 12px;
     position: relative;
     overflow: hidden;
   }
@@ -119,17 +119,6 @@ tailwind.config = {
     background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
     border: 1px solid rgba(245,197,24,0.4);
   }
-
-  .source-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 3px 0;
-    font-size: 11px;
-    border-top: 1px solid rgba(255,255,255,0.05);
-    margin-top: 3px;
-  }
-  body.light .source-row { border-top: 1px solid rgba(0,0,0,0.05); }
   
   .view { display: none; height: 100%; flex-direction: column; }
   .view.active { display: flex; }
@@ -342,6 +331,18 @@ tailwind.config = {
     background-position: right 12px center;
     padding-right: 32px;
   }
+
+  .widgets-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  @media (min-width: 480px) {
+    .widgets-grid {
+      grid-template-columns: auto 1fr;
+    }
+  }
 </style>
 </head>
 <body class="dark" data-theme="dark">
@@ -358,9 +359,6 @@ tailwind.config = {
       <button onclick="toggleGoldBanner()" style="background:none;border:none;color:#64748b;" id="toggle-banner-btn">
         <i data-lucide="eye-off" style="width:18px;height:18px;"></i>
       </button>
-      <button onclick="manualRefreshAll()" style="background:none;border:none;color:#64748b;" id="refresh-btn">
-        <i data-lucide="refresh-cw" style="width:18px;height:18px;"></i>
-      </button>
       <button onclick="toggleTheme()" style="background:none;border:none;color:var(--gold);" id="theme-btn">
         <i data-lucide="moon" style="width:18px;height:18px;" id="theme-icon"></i>
       </button>
@@ -373,24 +371,19 @@ tailwind.config = {
 
     <div id="gold-banner-wrapper" class="gold-banner-wrapper">
       <div class="banner-card">
-        <button onclick="toggleGoldBanner()" style="position:absolute;top:8px;right:8px;background:none;border:none;color:#64748b;">
+        <button onclick="toggleGoldBanner()" style="position:absolute;top:8px;right:8px;background:none;border:none;color:#64748b;z-index:10;">
           <i data-lucide="x" style="width:14px;height:14px;"></i>
         </button>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
           <i data-lucide="trending-up" style="width:14px;height:14px;color:var(--gold);"></i>
-          <span style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;">XAU/USD Live</span>
+          <span style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;">Live Gold Rates</span>
         </div>
-        <div id="main-price-display" style="font-size:22px;font-weight:900;color:var(--gold);margin-bottom:4px;letter-spacing:-0.02em;">Loading...</div>
         
-        <div class="source-row">
-          <span style="background:rgba(245,197,24,0.15);color:var(--gold);padding:2px 6px;border-radius:4px;font-weight:800;">PAXG</span>
-          <span style="flex:1;font-weight:600;">Binance</span>
-          <span id="price-binance" style="font-weight:800;">—</span>
-        </div>
-        <div class="source-row">
-          <span style="background:rgba(245,197,24,0.15);color:var(--gold);padding:2px 6px;border-radius:4px;font-weight:800;">XAUT</span>
-          <span style="flex:1;font-weight:600;">CoinGecko</span>
-          <span id="price-coingecko" style="font-weight:800;">—</span>
+        <div class="widgets-grid">
+          <div style="width: 220px; overflow: hidden; border-radius: 8px;" id="tradingview-container"></div>
+          <div style="width: 100%; min-width: 250px; height: 130px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);" id="goldbroker-container">
+            <iframe id="goldbroker-iframe" src="https://www.goldbroker.com/widget/live/XAU?currency=USD&weight=oz" width="100%" height="130" frameborder="0" style="overflow: hidden;"></iframe>
+          </div>
         </div>
       </div>
     </div>
@@ -399,14 +392,14 @@ tailwind.config = {
       <div class="responsive-grid">
         <div class="card full-width">
           <div class="card-label"><i data-lucide="circle-dollar-sign" style="width:14px;height:14px;"></i> ယနေ့ပေါက်ဈေး (ကျပ်)</div>
-          <input type="number" id="GoldPrice" inputmode="numeric" placeholder="0" class="inp" style="font-size:20px !important;font-weight:800;text-align:center;">
+          <input type="number" id="GoldPrice" inputmode="decimal" placeholder="0" class="inp" style="font-size:20px !important;font-weight:800;text-align:center;">
         </div>
 
         <div class="card">
           <div class="card-label"><i data-lucide="scale" style="width:14px;height:14px;"></i> ရွှေအလေးချိန်</div>
           <div class="grid-3">
-            <input type="number" id="PKat" inputmode="numeric" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="PPe" inputmode="numeric" placeholder="ပဲ" class="inp inp-center">
+            <input type="number" id="PKat" inputmode="decimal" placeholder="ကျပ်" class="inp inp-center">
+            <input type="number" id="PPe" inputmode="decimal" placeholder="ပဲ" class="inp inp-center">
             <input type="number" id="PYway" inputmode="decimal" placeholder="ရွေး" class="inp inp-center">
           </div>
         </div>
@@ -414,8 +407,8 @@ tailwind.config = {
         <div class="card">
           <div class="card-label" style="color:#f87171;"><i data-lucide="trending-down" style="width:14px;height:14px;"></i> အလျော့တွက်</div>
           <div class="grid-3">
-            <input type="number" id="RKat" inputmode="numeric" placeholder="ကျပ်" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
-            <input type="number" id="RPae" inputmode="numeric" placeholder="ပဲ" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
+            <input type="number" id="RKat" inputmode="decimal" placeholder="ကျပ်" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
+            <input type="number" id="RPae" inputmode="decimal" placeholder="ပဲ" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
             <input type="number" id="RYway" inputmode="decimal" placeholder="ရွေး" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
           </div>
         </div>
@@ -424,11 +417,11 @@ tailwind.config = {
           <div class="grid-2">
             <div>
               <div class="card-label">လက်ခ (ကျပ်)</div>
-              <input type="number" id="Smith" inputmode="numeric" placeholder="0" class="inp">
+              <input type="number" id="Smith" inputmode="decimal" placeholder="0" class="inp">
             </div>
             <div>
               <div class="card-label">ကျောက်ဖိုး (ကျပ်)</div>
-              <input type="number" id="StonePrice" inputmode="numeric" placeholder="0" class="inp">
+              <input type="number" id="StonePrice" inputmode="decimal" placeholder="0" class="inp">
             </div>
           </div>
         </div>
@@ -443,7 +436,7 @@ tailwind.config = {
     </div>
 
     <div id="price-result-view" class="view">
-      <div id="capture-area" style="background:inherit;padding-bottom:6px;">
+      <div id="capture-area" style="background:inherit;padding-bottom:6px;padding-top:6px;">
         <div class="result-box" id="res-list"></div>
         
         <div class="card" style="margin-bottom:12px;padding:12px;">
@@ -460,9 +453,14 @@ tailwind.config = {
       </div>
       
       <div style="margin-top:auto;">
-        <button onclick="saveAsPhoto()" class="btn-gold" style="background:#10b981;color:#fff;margin-bottom:8px;">
-          <i data-lucide="download" style="width:18px;height:18px;"></i> ပုံအဖြစ်သိမ်းမည်
-        </button>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button onclick="saveAsPhoto()" class="btn-gold" style="background:#10b981;color:#fff;">
+            <i data-lucide="download" style="width:18px;height:18px;"></i> ပုံအဖြစ်သိမ်းမည်
+          </button>
+          <button onclick="shareCalculations()" class="btn-gold" style="background:#3b82f6;color:#fff;">
+            <i data-lucide="share-2" style="width:18px;height:18px;"></i> Share ပြုလုပ်မည်
+          </button>
+        </div>
         <button onclick="showView('price-calc')" class="btn-ghost">နောက်သို့</button>
       </div>
     </div>
@@ -488,16 +486,16 @@ tailwind.config = {
         <div class="card">
           <div class="card-label">အထည်ပျက် အလေးချိန်</div>
           <div class="grid-3">
-            <input type="number" id="p1-k" inputmode="numeric" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="p1-p" inputmode="numeric" placeholder="ပဲ" class="inp inp-center">
+            <input type="number" id="p1-k" inputmode="decimal" placeholder="ကျပ်" class="inp inp-center">
+            <input type="number" id="p1-p" inputmode="decimal" placeholder="ပဲ" class="inp inp-center">
             <input type="number" id="p1-y" inputmode="decimal" placeholder="ရွေး" class="inp inp-center">
           </div>
         </div>
         <div class="card">
           <div class="card-label">ချွတ်ပြီးရရှိသော အခေါက်ရွှေ</div>
           <div class="grid-3">
-            <input type="number" id="p2-k" inputmode="numeric" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="p2-p" inputmode="numeric" placeholder="ပဲ" class="inp inp-center">
+            <input type="number" id="p2-k" inputmode="decimal" placeholder="ကျပ်" class="inp inp-center">
+            <input type="number" id="p2-p" inputmode="decimal" placeholder="ပဲ" class="inp inp-center">
             <input type="number" id="p2-y" inputmode="decimal" placeholder="ရွေး" class="inp inp-center">
           </div>
         </div>
@@ -507,18 +505,18 @@ tailwind.config = {
         <div class="card full-width">
           <div class="card-label">အထည်ပျက် အလေးချိန်</div>
           <div class="grid-3">
-            <input type="number" id="y1-k" inputmode="numeric" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="y1-p" inputmode="numeric" placeholder="ပဲ" class="inp inp-center">
+            <input type="number" id="y1-k" inputmode="decimal" placeholder="ကျပ်" class="inp inp-center">
+            <input type="number" id="y1-p" inputmode="decimal" placeholder="ပဲ" class="inp inp-center">
             <input type="number" id="y1-y" inputmode="decimal" placeholder="ရွေး" class="inp inp-center">
           </div>
         </div>
         <div class="card">
           <div class="card-label">Density (စက်ပွိုင့်)</div>
-          <input type="number" id="y-den" placeholder="ဥပမာ- 17.51" step="0.01" class="inp">
+          <input type="number" id="y-den" inputmode="decimal" placeholder="ဥပမာ- 17.51" step="0.01" class="inp">
         </div>
         <div class="card">
           <div class="card-label">ပဲရည် သိလျှင်ရိုက်ထည့်ပါ</div>
-          <input type="number" id="y-pe" placeholder="ဥပမာ- 14.5" class="inp">
+          <input type="number" id="y-pe" inputmode="decimal" placeholder="ဥပမာ- 14.5" class="inp">
         </div>
       </div>
 
@@ -546,7 +544,7 @@ tailwind.config = {
             </div>
             <div>
               <div class="card-label">ဈေးနှုန်း (ကျပ်)</div>
-              <input type="number" id="DiamondPrice" oninput="updateEquivPrice()" inputmode="numeric" placeholder="0" class="inp inp-diamond">
+              <input type="number" id="DiamondPrice" oninput="updateEquivPrice()" inputmode="decimal" placeholder="0" class="inp inp-diamond">
             </div>
           </div>
           <div id="equivPriceDisplay" style="font-size:11px;color:var(--diamond);font-weight:700;margin-top:8px;text-align:center;"></div>
@@ -556,14 +554,14 @@ tailwind.config = {
           <div class="grid-2">
             <div>
               <div class="card-label" style="color:var(--diamond);">ကာရက် (Carat)</div>
-              <input type="number" id="DCt" oninput="syncDiamondUnits('ct')" step="0.0001" placeholder="0.00" class="inp inp-diamond">
+              <input type="number" id="DCt" oninput="syncDiamondUnits('ct')" step="0.0001" placeholder="0.00" class="inp inp-diamond" inputmode="decimal">
             </div>
             <div>
               <div class="card-label" style="color:var(--diamond);">ရတီ / ဗြီ / ပိုင်း</div>
               <div class="grid-3">
-                <input type="number" id="DR" oninput="syncDiamondUnits('unit')" placeholder="R" class="inp inp-center inp-diamond">
-                <input type="number" id="DB" oninput="syncDiamondUnits('unit')" placeholder="B" class="inp inp-center inp-diamond">
-                <input type="number" id="DP" oninput="syncDiamondUnits('unit')" placeholder="P" class="inp inp-center inp-diamond">
+                <input type="number" id="DR" oninput="syncDiamondUnits('unit')" placeholder="R" class="inp inp-center inp-diamond" inputmode="decimal">
+                <input type="number" id="DB" oninput="syncDiamondUnits('unit')" placeholder="B" class="inp inp-center inp-diamond" inputmode="decimal">
+                <input type="number" id="DP" oninput="syncDiamondUnits('unit')" placeholder="P" class="inp inp-center inp-diamond" inputmode="decimal">
               </div>
             </div>
           </div>
@@ -595,17 +593,17 @@ tailwind.config = {
             </div>
           </div>
           <div class="grid-3" style="margin-top:10px;">
-            <input type="number" id="uKyat" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="uPe" placeholder="ပဲ" class="inp inp-center">
-            <input type="number" id="uYway" placeholder="ရွေး" class="inp inp-center">
+            <input type="number" id="uKyat" placeholder="ကျပ်" class="inp inp-center" inputmode="decimal">
+            <input type="number" id="uPe" placeholder="ပဲ" class="inp inp-center" inputmode="decimal">
+            <input type="number" id="uYway" placeholder="ရွေး" class="inp inp-center" inputmode="decimal">
           </div>
         </div>
 
         <div class="card full-width">
           <div class="card-label" style="color:var(--diamond);">စိန် / ရတနာ (Carat ⇄ Gram)</div>
           <div class="grid-2">
-            <input type="number" id="convCt" oninput="convertDiamondUnits('ct')" placeholder="Carat (Ct)" class="inp inp-diamond">
-            <input type="number" id="convGm" oninput="convertDiamondUnits('gm')" placeholder="Gram (g)" class="inp inp-diamond">
+            <input type="number" id="convCt" oninput="convertDiamondUnits('ct')" placeholder="Carat (Ct)" class="inp inp-diamond" inputmode="decimal">
+            <input type="number" id="convGm" oninput="convertDiamondUnits('gm')" placeholder="Gram (g)" class="inp inp-diamond" inputmode="decimal">
           </div>
         </div>
       </div>
@@ -626,18 +624,18 @@ tailwind.config = {
         <div class="card full-width">
           <div class="card-label" style="color:#10b981;"><i data-lucide="plus-circle" style="width:14px;height:14px;"></i> စုစုပေါင်းအလေးချိန်</div>
           <div class="grid-3">
-            <input type="number" id="TKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="inp inp-center">
-            <input type="number" id="TPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="inp inp-center">
-            <input type="number" id="TYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="inp inp-center">
+            <input type="number" id="TKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="inp inp-center" inputmode="decimal">
+            <input type="number" id="TPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="inp inp-center" inputmode="decimal">
+            <input type="number" id="TYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="inp inp-center" inputmode="decimal">
           </div>
         </div>
 
         <div class="card full-width">
           <div class="card-label" style="color:#f87171;"><i data-lucide="minus-circle" style="width:14px;height:14px;"></i> နှုတ်မည့်အလေးချိန်</div>
           <div class="grid-3">
-            <input type="number" id="SKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
-            <input type="number" id="SPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
-            <input type="number" id="SYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''">
+            <input type="number" id="SKat" oninput="calculateNetWeight()" placeholder="ကျပ်" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''" inputmode="decimal">
+            <input type="number" id="SPe" oninput="calculateNetWeight()" placeholder="ပဲ" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''" inputmode="decimal">
+            <input type="number" id="SYway" oninput="calculateNetWeight()" placeholder="ရွေး" class="inp inp-center" onfocus="this.style.borderColor='#f87171'" onblur="this.style.borderColor=''" inputmode="decimal">
           </div>
         </div>
       </div>
@@ -697,7 +695,6 @@ if ('serviceWorker' in navigator) {
 let bannerVisible = true;
 let navVisible = true;
 let historyOpen = false;
-let goldPrices = {};
 let calcHistory = [];
 
 function toggleGoldBanner() {
@@ -747,64 +744,34 @@ function toggleHistory() {
   }
 }
 
-function now() { 
-  return new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); 
-}
+function renderWidgets() {
+  const currentTheme = document.body.classList.contains('dark') ? 'dark' : 'light';
+  const tvContainer = document.getElementById('tradingview-container');
+  const gbIframe = document.getElementById('goldbroker-iframe');
+  const gbContainer = document.getElementById('goldbroker-container');
+  
+  tvContainer.innerHTML = '';
+  
+  const tvScript = document.createElement('script');
+  tvScript.type = 'text/javascript';
+  tvScript.src = 'https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+  tvScript.async = true;
+  tvScript.innerHTML = JSON.stringify({
+    "symbol": "TVC:GOLD",
+    "width": "100%",
+    "isTransparent": false,
+    "colorTheme": currentTheme,
+    "locale": "en"
+  });
+  tvContainer.appendChild(tvScript);
 
-async function fetchBinance() {
-  try {
-    const r = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=PAXGUSDT');
-    const d = await r.json();
-    const p = parseFloat(d.lastPrice);
-    goldPrices.binance = { price: p };
-    document.getElementById('price-binance').textContent = '$' + p.toFixed(2);
-    return { price: p };
-  } catch(e) {
-    document.getElementById('price-binance').textContent = 'Error';
-    return null;
+  if (currentTheme === 'light') {
+    gbIframe.style.border = '1px solid #e2e8f0';
+    gbContainer.style.borderColor = '#e2e8f0';
+  } else {
+    gbIframe.style.border = '1px solid #2a2a35';
+    gbContainer.style.borderColor = '#2a2a35';
   }
-}
-
-async function fetchCoinGecko() {
-  try {
-    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether-gold&vs_currencies=usd');
-    const d = await r.json();
-    const item = d && d['tether-gold'];
-    if (item) {
-      const p = parseFloat(item.usd);
-      goldPrices.coingecko = { price: p };
-      document.getElementById('price-coingecko').textContent = '$' + p.toFixed(2);
-      return { price: p };
-    }
-    throw new Error();
-  } catch(e) {
-    document.getElementById('price-coingecko').textContent = 'Error';
-    return null;
-  }
-}
-
-function updateBannerSummary() {
-  const prices = Object.values(goldPrices).map(x => x.price).filter(p => p && p > 0);
-  if (prices.length === 0) return;
-  const avg = prices.reduce((a,b)=>a+b,0) / prices.length;
-  document.getElementById('main-price-display').textContent = '$' + avg.toFixed(2);
-}
-
-async function fetchGoldPrice() {
-  const icon = document.querySelector('#refresh-btn i');
-  icon.style.transform = 'rotate(180deg)';
-  icon.style.transition = 'transform 0.5s';
-  await Promise.allSettled([fetchBinance(), fetchCoinGecko()]);
-  updateBannerSummary();
-  setTimeout(() => { icon.style.transform = 'rotate(0deg)'; }, 500);
-}
-
-function manualRefreshAll() {
-  goldPrices = {};
-  document.getElementById('price-binance').textContent = '...';
-  document.getElementById('price-coingecko').textContent = '...';
-  document.getElementById('main-price-display').textContent = 'Loading...';
-  fetchGoldPrice();
 }
 
 function toggleTheme() {
@@ -827,6 +794,7 @@ function toggleTheme() {
     localStorage.setItem('theme', 'dark');
   }
   lucide.createIcons();
+  renderWidgets();
 }
 
 const allInputs = document.querySelectorAll('input, select');
@@ -859,8 +827,7 @@ window.onload = () => {
 
   calculateNetWeight();
   updateEquivPrice();
-  fetchGoldPrice();
-  setInterval(fetchGoldPrice, 300000);
+  renderWidgets();
   lucide.createIcons();
 };
 
@@ -921,6 +888,22 @@ function fromDecimal(decimal) {
   if (y >= 8) { p++; y = 0; }
   if (p >= 16) { k++; p = 0; }
   return `${k} ကျပ် ${p} ပဲ ${y} ရွေး`;
+}
+
+function formatWeightCustom(k, p, y) {
+  let parts = [];
+  if (k > 0) parts.push(`${k} ကျပ်`);
+  if (p > 0) parts.push(`${p} ပဲ`);
+  if (y > 0) parts.push(`${y} ရွေး`);
+  return parts.length > 0 ? parts.join(' ') : '၀ ကျပ်';
+}
+
+function formatDiamondWeightCustom(r, b, p) {
+  let parts = [];
+  if (r > 0) parts.push(`${r} R`);
+  if (b > 0) parts.push(`${b} B`);
+  if (p > 0) parts.push(`${p} P`);
+  return parts.length > 0 ? parts.join(' ') : '၀ R';
 }
 
 function calcPurityAction() {
@@ -987,11 +970,12 @@ function calculateDiamondPrice() {
   let total = (type === 'carat') ? (ct * price) : (totalRatti * price);
   
   const goldColor = document.body.classList.contains('dark') ? 'var(--diamond)' : '#0284c7';
+  const weightStr = formatDiamondWeightCustom(r, b, p);
   
   let html = `
     <div style="font-size:13px;color:#64748b;margin-bottom:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">စိန်/ရတနာ တွက်ချက်မှု</div>
     <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;"><span>သတ်မှတ်ဈေး:</span><span style="color:${goldColor};font-weight:800;">${price.toLocaleString()}</span></div>
-    <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;"><span>အလေးချိန်:</span><span style="font-weight:700;">${ct} Ct (${r}R ${b}B ${p}P)</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;"><span>အလေးချိန်:</span><span style="font-weight:700;">${ct > 0 ? ct + ' Ct ' : ''}${weightStr !== '၀ R' ? '(' + weightStr + ')' : ''}</span></div>
     <div style="font-size:24px;font-weight:900;color:${goldColor};margin-top:12px;border-top:1px solid rgba(125,211,252,0.2);padding-top:14px;">${Math.round(total).toLocaleString()} ကျပ်</div>
   `;
   
@@ -1001,7 +985,6 @@ function calculateDiamondPrice() {
 }
 
 function updateHistory(type, html) {
-  // Creating a slightly smaller scaled version of the HTML specifically for the history box
   let scaledHtml = html
     .replace(/font-size:24px/g, 'font-size:20px')
     .replace(/font-size:14px/g, 'font-size:13px')
@@ -1011,7 +994,7 @@ function updateHistory(type, html) {
 
   let histItem = `<div class="history-item">${scaledHtml}</div>`;
   calcHistory.unshift(histItem);
-  if (calcHistory.length > 15) calcHistory.pop(); // Keeps the last 15 calculations
+  if (calcHistory.length > 15) calcHistory.pop();
   document.getElementById('history-list').innerHTML = calcHistory.join('');
 }
 
@@ -1029,6 +1012,9 @@ function calculatePrice() {
   
   const goldColor = document.body.classList.contains('dark') ? 'var(--gold)' : '#d4a000';
   
+  const weightGoldStr = formatWeightCustom(pk, pp, py);
+  const weightRedStr = formatWeightCustom(rk, rp, ry);
+  
   let html = `
     <div style="font-size:13px;color:#64748b;margin-bottom:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">ရွှေတွက်ချက်မှု</div>
     
@@ -1040,14 +1026,14 @@ function calculatePrice() {
       <span>ရွှေဖိုး:</span><span style="font-weight:800;">${Math.round(goldKyat * price).toLocaleString()}</span>
     </div>
     <div style="font-size:11px;color:#64748b;text-align:left;margin-bottom:10px;font-weight:600;">
-      (အလေးချိန်: ${pk} ကျပ် ${pp} ပဲ ${py} ရွေး)
+      (အလေးချိန်: ${weightGoldStr})
     </div>
     
     <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:2px;">
       <span>လျော့တွက်ဖိုး:</span><span style="font-weight:800;">${Math.round(redKyat * price).toLocaleString()}</span>
     </div>
     <div style="font-size:11px;color:#64748b;text-align:left;margin-bottom:10px;font-weight:600;">
-      (အလေးချိန်: ${rk} ကျပ် ${rp} ပဲ ${ry} ရွေး)
+      (အလေးချိန်: ${weightRedStr})
     </div>
     
     <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:12px;">
@@ -1112,7 +1098,6 @@ function resetNetWeight() {
 }
 
 function saveAsPhoto() {
-  // Prevent history accordion state from appearing in saved screenshot if it's open (optional)
   const historyWrap = document.getElementById('history-list-wrapper');
   const wasOpen = historyOpen;
   if (wasOpen) toggleHistory();
@@ -1126,9 +1111,25 @@ function saveAsPhoto() {
     link.href = canvas.toDataURL('image/png'); 
     link.click();
     
-    // Restore history accordion state
     if (wasOpen) toggleHistory();
   });
+}
+
+function shareCalculations() {
+  const textContent = document.getElementById("res-list").innerText;
+  if (navigator.share) {
+    navigator.share({
+      title: 'Shwe Calculator Pro Result',
+      text: textContent,
+      url: window.location.href
+    }).catch(err => console.log(err));
+  } else {
+    navigator.clipboard.writeText(textContent).then(() => {
+      alert("ရလဒ်များကို Clipboard သို့ ကော်ပီကူးယူပြီးပါပြီ။");
+    }).catch(err => {
+      alert("Share ပြုလုပ်ရန် မအောင်မြင်ပါ။");
+    });
+  }
 }
 </script>
 </body>
